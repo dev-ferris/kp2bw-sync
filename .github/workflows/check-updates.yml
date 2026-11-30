@@ -2,7 +2,7 @@ name: Check for updates
 
 # Weekly check of everything the image is built from:
 #   - kp2bw (PyPI), Bitwarden CLI and esbuild (npm)
-#   - digests of the base images (python:3.14-alpine, node:22-alpine),
+#   - digests of the base images (python:3.15-alpine, node:22-alpine),
 #     i.e. rebuilds of the same tag with security updates
 #
 # If something changed, the Dockerfile is updated, a test build for amd64 and
@@ -88,6 +88,7 @@ jobs:
         env:
           CHANGED: ${{ steps.updates.outputs.changed }}
           SUMMARY: ${{ steps.updates.outputs.summary }}
+          NOTES: ${{ steps.updates.outputs.notes }}
         run: |
           {
             if [ "$CHANGED" = "true" ]; then
@@ -96,5 +97,11 @@ jobs:
               printf '%s\n' "$SUMMARY" | sed 's/^/- /'
             else
               echo "### Everything is up to date"
+            fi
+            if [ -n "$NOTES" ]; then
+              echo
+              echo "### Needs attention"
+              echo
+              printf '%s\n' "$NOTES" | sed 's/^/- /'
             fi
           } >> "$GITHUB_STEP_SUMMARY"

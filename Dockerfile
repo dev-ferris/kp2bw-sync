@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# kp2bw needs Python >= 3.14, the Bitwarden CLI needs Node.js >= 22
+# kp2bw needs Python >= 3.15, the Bitwarden CLI needs Node.js >= 22
 
 ARG BW_CLI_VERSION=2026.11.0
 
@@ -54,7 +54,7 @@ RUN set -eu; \
 # ---------------------------------------------------------------------------
 # Stage 2: runtime image
 # ---------------------------------------------------------------------------
-FROM python:3.14-alpine@sha256:5862d971d1f0ae26b258cefa4e893556b1d3aba81bd2ff30888704ad378bab67
+FROM python:3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
 
 ARG KP2BW_VERSION=3.10.1
 
