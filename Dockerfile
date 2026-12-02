@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # kp2bw needs Python >= 3.15, the Bitwarden CLI needs Node.js >= 22
 
-ARG BW_CLI_VERSION=2026.11.0
+ARG BW_CLI_VERSION=2026.11.1
 
 # ---------------------------------------------------------------------------
 # Stage 1: install the Bitwarden CLI and bundle it into a few files with esbuild.
@@ -56,7 +56,7 @@ RUN set -eu; \
 # ---------------------------------------------------------------------------
 FROM python:3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
 
-ARG KP2BW_VERSION=3.10.1
+ARG KP2BW_VERSION=3.11.1
 
 # Node.js runtime only (no npm); the base image already ships tzdata.
 # --no-compile: no .pyc files (saves ~12 MB); the root filesystem is read-only
