@@ -13,7 +13,7 @@ ARG BW_CLI_VERSION=2026.11.1
 # stage always runs on the build machine's own platform ($BUILDPLATFORM) – no
 # emulation for arm64, which is faster and avoids Node crashing under QEMU.
 # ---------------------------------------------------------------------------
-FROM --platform=$BUILDPLATFORM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS bw
+FROM --platform=$BUILDPLATFORM node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 AS bw
 ARG BW_CLI_VERSION
 ARG ESBUILD_VERSION=0.28.2
 ARG BW_BUNDLE=true
