@@ -13,7 +13,7 @@ ARG BW_CLI_VERSION=2026.11.2
 # stage always runs on the build machine's own platform ($BUILDPLATFORM) – no
 # emulation for arm64, which is faster and avoids Node crashing under QEMU.
 # ---------------------------------------------------------------------------
-FROM --platform=$BUILDPLATFORM node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS bw
+FROM --platform=$BUILDPLATFORM node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS bw
 ARG BW_CLI_VERSION
 ARG ESBUILD_VERSION=0.28.2
 ARG BW_BUNDLE=true
@@ -54,7 +54,7 @@ RUN set -eu; \
 # ---------------------------------------------------------------------------
 # Stage 2: runtime image
 # ---------------------------------------------------------------------------
-FROM python:3.15-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568
+FROM python:3.15-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
 
 ARG KP2BW_VERSION=3.11.1
 
