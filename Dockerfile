@@ -21,6 +21,15 @@ ARG BW_BUNDLE=true
 RUN npm install -g --omit=dev "@bitwarden/cli@${BW_CLI_VERSION}" \
  && npm install --no-save --prefix /tools "esbuild@${ESBUILD_VERSION}"
 
+# The CLI refuses every http:// URL. Make that check switchable at runtime:
+# HTTP is allowed only if BW_ALLOW_HTTP=true, otherwise nothing changes.
+# grep fails the build if a new bw version changes this code.
+RUN set -eu; \
+    F=/usr/local/lib/node_modules/@bitwarden/cli/build/bw.js; \
+    grep -qF '!request.url.startsWith("https://")' "$F"; \
+    sed -i 's|!request.url.startsWith("https://")|& \&\& process.env.BW_ALLOW_HTTP !== "true"|' "$F"; \
+    grep -qF 'process.env.BW_ALLOW_HTTP !== "true"' "$F"
+
 RUN set -eu; \
     C=/usr/local/lib/node_modules/@bitwarden/cli; \
     # Clean up first: because of require("./" + chunk), esbuild pulls in every

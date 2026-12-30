@@ -18,6 +18,8 @@ services:
       BW_SERVER: ${BW_SERVER:?set BW_SERVER in .env}
       KEEPASS_FILE: ${KEEPASS_FILE:?set KEEPASS_FILE in .env}
       # ---------- Defaults, override in .env if needed ----------
+      # Allow an http:// BW_SERVER (only inside an internal Docker network)
+      BW_ALLOW_HTTP: ${BW_ALLOW_HTTP:-false}
       CRON_SCHEDULE: ${CRON_SCHEDULE:-*/15 * * * *}
       RUN_ON_START: ${RUN_ON_START:-true}
       KP2BW_ARGS: ${KP2BW_ARGS:--v --skip-expired --no-include-recycle-bin}

@@ -113,6 +113,7 @@ services:
 
     environment:
       BW_SERVER: https://vault.example.lan     # HTTPS URL of Vaultwarden
+      BW_ALLOW_HTTP: "false"                   # "true" allows an http:// BW_SERVER
       KEEPASS_FILE: db.kdbx                    # file name inside KEEPASS_DIR
       CRON_SCHEDULE: "*/15 * * * *"
       RUN_ON_START: "true"
@@ -283,7 +284,7 @@ your stack manager masks them in its UI.
 
 | Variable | Description |
 |---|---|
-| `BW_SERVER` | HTTPS URL of Vaultwarden |
+| `BW_SERVER` | URL of Vaultwarden; HTTPS, or HTTP together with `BW_ALLOW_HTTP=true` |
 | `KEEPASS_DIR` | Directory on the host containing the `.kdbx` (mounted read-only to `/data`) |
 | `KEEPASS_FILE` | File name of the `.kdbx` |
 | `KEEPASS_PASSWORD` | KeePass password (secret) |
@@ -294,6 +295,7 @@ your stack manager masks them in its UI.
 
 | Variable | Default | Description |
 |---|---|---|
+| `BW_ALLOW_HTTP` | `false` | Allow an `http://` URL in `BW_SERVER` – see [Direct connection over HTTP](#direct-connection-over-http) |
 | `CA_CERT` | – | Path to the root certificate (PEM) of your own CA on the host; if unset, only public CAs are trusted |
 | `CRON_SCHEDULE` | `*/15 * * * *` | Sync schedule |
 | `RUN_ON_START` | `true` | Sync once right after start |
@@ -313,8 +315,10 @@ Useful kp2bw options for `KP2BW_ARGS`: `--skip-expired`,
 
 ## Network setup
 
-The Bitwarden CLI requires HTTPS, so the container cannot talk to Vaultwarden's
-plain HTTP port directly. The recommended layout keeps everything inside Docker:
+By default the Bitwarden CLI requires HTTPS, so kp2bw goes through the reverse
+proxy (for the alternative see [Direct connection over
+HTTP](#direct-connection-over-http)). The recommended layout keeps everything
+inside Docker:
 
 - Vaultwarden and kp2bw share an internal network (`internal: true`).
 - The reverse proxy is attached to the same network and has the **Vaultwarden
@@ -354,6 +358,27 @@ Notes:
 - Aliases only take effect after the proxy container is recreated.
 - If the hostname resolves to an address outside the internal network (e.g. a
   macvlan IP of the proxy), the connection fails with `EHOSTUNREACH`.
+
+### Direct connection over HTTP
+
+kp2bw can also talk to the Vaultwarden container directly, without the reverse
+proxy and without a certificate:
+
+```dotenv
+BW_SERVER=http://vaultwarden:8080   # service name and internal port of Vaultwarden
+BW_ALLOW_HTTP=true
+```
+
+Both containers must share a network. `CA_CERT` and the proxy alias are not
+needed. The official CLI refuses HTTP; the image patches this check so that it
+can be switched off with `BW_ALLOW_HTTP=true`. HTTPS URLs work either way.
+
+Vault contents are encrypted by the CLI before they are sent, but the API key
+and the session token travel unencrypted. Use this only inside an internal
+Docker network on a single host, never across a LAN or the internet.
+
+After switching, recreate the container with `docker compose up -d` – `restart`
+does not apply changed variables.
 
 ## Custom CA certificate
 
@@ -431,7 +456,7 @@ sh -c 'cp {TEMP_DATABASE} /share/db.kdbx.tmp && mv /share/db.kdbx.tmp /share/db.
 
 | Message | Cause / fix |
 |---|---|
-| `Insecure URL not allowed` | `BW_SERVER` uses HTTP – the CLI requires HTTPS |
+| `BW_SERVER uses HTTP` / `Insecure URL not allowed` | Use an HTTPS URL, or set `BW_ALLOW_HTTP=true` (see [Direct connection over HTTP](#direct-connection-over-http)) |
 | `getaddrinfo ENOTFOUND <host>` | Hostname cannot be resolved; check `BW_SERVER` and the proxy alias |
 | `connect EHOSTUNREACH` | kp2bw is not in the network where the proxy has the alias, or the alias differs from the hostname |
 | `unable to get local issuer certificate` | Root certificate missing or wrong; the log must show `Additionally trusting /certs/…` |

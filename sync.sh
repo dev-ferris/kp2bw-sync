@@ -22,6 +22,16 @@ secret() {
   cat "$SECRETS/$1"
 }
 
+# The bw CLI in this image accepts http:// only with BW_ALLOW_HTTP=true
+case "$BW_SERVER" in
+  http://*)
+    if [ "${BW_ALLOW_HTTP:-false}" != "true" ]; then
+      log "ERROR: BW_SERVER uses HTTP – use HTTPS or set BW_ALLOW_HTTP=true" >&2
+      exit 1
+    fi
+    ;;
+esac
+
 mkdir -p "$STATE"
 
 # Prevent concurrent runs (schedule + manual call via docker exec)
